@@ -114,7 +114,7 @@ print("=" * 60)
 # HOME PAGE
 @app.route("/")
 def home():
-    return "AI Wealth Management Platform is running!"
+    return render_template("index.html")
 
 
 # CHECK DATABASE
