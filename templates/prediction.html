@@ -1,0 +1,231 @@
+
+<!DOCTYPE html>
+<html lang="{{ current_language }}">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ translations.future_prediction }}</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+        }
+
+        h2 {
+            text-align: center;
+            color: #243b55;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(
+                auto-fit, minmax(200px, 1fr)
+            );
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .card {
+            background: #eef4ff;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .amount {
+            font-size: 23px;
+            font-weight: bold;
+            color: #173b63;
+        }
+
+        .chart-section {
+            margin-top: 35px;
+            padding: 20px;
+            background: #f8fafc;
+            border-radius: 10px;
+        }
+
+        .prediction-card {
+            background: #f8fafc;
+            padding: 15px;
+            margin-top: 12px;
+            border-radius: 8px;
+        }
+
+        a {
+            display: block;
+            text-align: center;
+            margin-top: 25px;
+            color: #173b63;
+            text-decoration: none;
+            font-weight: bold;
+        }
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>{{ translations.future_prediction }}</h2>
+
+    <p>{{ translations.prediction_desc }}</p>
+
+    <div class="cards">
+
+        <div class="card">
+            <h3>{{ translations.income }}</h3>
+
+            <p>{{ translations.monthly_report }}</p>
+
+            <p class="amount">
+                ₹{{ "%.2f"|format(forecast.average_income) }}
+            </p>
+        </div>
+
+        <div class="card">
+            <h3>{{ translations.expenses }}</h3>
+
+            <p>{{ translations.monthly_report }}</p>
+
+            <p class="amount">
+                ₹{{ "%.2f"|format(forecast.average_expenses) }}
+            </p>
+        </div>
+
+        <div class="card">
+            <h3>{{ translations.savings }}</h3>
+
+            <p class="amount">
+                ₹{{ "%.2f"|format(forecast.current_savings) }}
+            </p>
+        </div>
+
+        <div class="card">
+            <h3>{{ translations.predicted_savings }}</h3>
+
+            <p class="amount">
+                ₹{{ "%.2f"|format(forecast.monthly_savings) }}
+            </p>
+        </div>
+
+    </div>
+
+
+    <div class="chart-section">
+
+        <h3>{{ translations.future_prediction }}</h3>
+
+        <canvas id="predictionChart"></canvas>
+
+    </div>
+
+
+    <h3>{{ translations.prediction_period }}</h3>
+
+    {% for item in forecast.predictions %}
+
+        <div class="prediction-card">
+
+            <h3>{{ item.month }}</h3>
+
+            <p>
+                {{ translations.income }}:
+                ₹{{ "%.2f"|format(item.income) }}
+            </p>
+
+            <p>
+                {{ translations.expenses }}:
+                ₹{{ "%.2f"|format(item.expenses) }}
+            </p>
+
+            <p>
+                {{ translations.predicted_savings }}:
+                ₹{{ "%.2f"|format(item.savings) }}
+            </p>
+
+        </div>
+
+    {% endfor %}
+
+
+    <a href="/dashboard">
+        ← {{ translations.back_dashboard }}
+    </a>
+
+</div>
+
+
+<script>
+
+    const labels = {{ prediction_labels|tojson }};
+
+    const income = {{ prediction_income|tojson }};
+
+    const expenses = {{ prediction_expenses|tojson }};
+
+    const savings = {{ prediction_savings|tojson }};
+
+
+    new Chart(
+        document.getElementById("predictionChart"),
+        {
+            type: "line",
+
+            data: {
+                labels: labels,
+
+                datasets: [
+
+                    {
+                        label: "{{ translations.income }}",
+                        data: income,
+                        tension: 0.3
+                    },
+
+                    {
+                        label: "{{ translations.expenses }}",
+                        data: expenses,
+                        tension: 0.3
+                    },
+
+                    {
+                        label: "{{ translations.predicted_savings }}",
+                        data: savings,
+                        tension: 0.3
+                    }
+
+                ]
+            },
+
+            options: {
+                responsive: true,
+
+                scales: {
+                    y: {
+                        beginAtZero: false
+                    }
+                }
+            }
+        }
+    );
+
+</script>
+
+</body>
+</html>

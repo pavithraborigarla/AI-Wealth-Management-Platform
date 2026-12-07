@@ -1,0 +1,179 @@
+
+<!DOCTYPE html>
+<html lang="{{ current_language }}">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ translations.budget_management }}</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+        }
+
+        h2 {
+            text-align: center;
+            color: #243b55;
+        }
+
+        form {
+            background: #eef4ff;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        input, button {
+            padding: 12px;
+            margin: 8px 0;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        button {
+            background: #173b63;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        .budget-card {
+            background: #f8fafc;
+            padding: 18px;
+            margin-top: 15px;
+            border-radius: 10px;
+        }
+
+        .warning {
+            color: red;
+            font-weight: bold;
+        }
+
+        .success {
+            color: green;
+            font-weight: bold;
+        }
+
+        a {
+            display: block;
+            text-align: center;
+            margin-top: 25px;
+            color: #173b63;
+            text-decoration: none;
+            font-weight: bold;
+        }
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>{{ translations.budget_management }}</h2>
+
+    <p>{{ translations.monthly_report }}: {{ current_month }}</p>
+
+    <h3>{{ translations.create_budget }}</h3>
+
+    <form method="POST">
+
+        <label>{{ translations.budget_category }}</label>
+
+        <input
+            type="text"
+            name="category"
+            placeholder="{{ translations.category }}"
+            required
+        >
+
+        <label>{{ translations.budget_limit }} (₹)</label>
+
+        <input
+            type="number"
+            name="monthly_limit"
+            min="0.01"
+            step="0.01"
+            placeholder="{{ translations.amount }}"
+            required
+        >
+
+        <button type="submit">
+            {{ translations.save_transaction }}
+        </button>
+
+    </form>
+
+    <h3>{{ translations.overspending }}</h3>
+
+    {% if budgets %}
+
+        {% for budget in budgets %}
+
+            <div class="budget-card">
+
+                <h3>{{ budget.category }}</h3>
+
+                <p>
+                    {{ translations.budget_limit }}:
+                    ₹{{ "%.2f"|format(budget.monthly_limit) }}
+                </p>
+
+                <p>
+                    {{ translations.spent_amount }}:
+                    ₹{{ "%.2f"|format(budget.spent) }}
+                </p>
+
+                {% if budget.overspent %}
+
+                    <p class="warning">
+                        {{ translations.overspending }}:
+                        ₹{{ "%.2f"|format(-budget.remaining) }}
+                    </p>
+
+                    <p class="warning">
+                        {{ translations.overspending }}!
+                    </p>
+
+                {% else %}
+
+                    <p class="success">
+                        {{ translations.remaining_amount }}:
+                        ₹{{ "%.2f"|format(budget.remaining) }}
+                    </p>
+
+                    <p class="success">
+                        {{ translations.progress }}
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <p>{{ translations.no_transactions }}</p>
+
+    {% endif %}
+
+    <a href="/dashboard">
+        ← {{ translations.back_dashboard }}
+    </a>
+
+</div>
+
+</body>
+</html>

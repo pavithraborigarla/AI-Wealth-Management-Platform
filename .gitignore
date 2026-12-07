@@ -1,0 +1,32 @@
+# Python virtual environments
+venv/
+env/
+.venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Private secrets
+.env
+.env.*
+
+# Keep the example configuration
+!.env.example
+
+# Private database files
+database/*.db
+database/*.sqlite
+database/*.sqlite3
+
+# IDE files
+.vscode/
+.idea/
+
+# Temporary files
+*.log
+*.tmp
+
+# Operating system files
+.DS_Store
+Thumbs.db

@@ -1,0 +1,521 @@
+
+<!DOCTYPE html>
+<html lang="{{ current_language }}">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ translations.voice_assistant }}</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 750px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        h1 {
+            text-align: center;
+            color: #243b64;
+        }
+
+        .status {
+            text-align: center;
+            color: #64748b;
+            margin-bottom: 20px;
+        }
+
+        #chatBox {
+            height: 400px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            padding: 15px;
+            border-radius: 10px;
+            background: #fafafa;
+        }
+
+        .message {
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 10px;
+            line-height: 1.5;
+            white-space: pre-wrap;
+        }
+
+        .user {
+            background: #dbeafe;
+            text-align: right;
+        }
+
+        .assistant {
+            background: #dcfce7;
+            text-align: left;
+        }
+
+        .controls {
+            display: flex;
+            gap: 8px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        input {
+            flex: 1;
+            min-width: 180px;
+            padding: 13px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+        }
+
+        button {
+            padding: 12px 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            color: white;
+            background: #2563eb;
+        }
+
+        button:hover {
+            opacity: 0.85;
+        }
+
+        .mic {
+            background: #16a34a;
+        }
+
+        .stop {
+            background: #dc2626;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 20px;
+            color: #2563eb;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>{{ translations.voice_assistant }}</h1>
+
+    <p class="status" id="status">
+        {{ translations.voice_desc }}
+    </p>
+
+    <div id="chatBox">
+        <div class="message assistant">
+            {{ translations.voice_welcome }}
+        </div>
+    </div>
+
+    <div class="controls">
+
+        <input
+            type="text"
+            id="userInput"
+            placeholder="{{ translations.ask_question }}"
+        >
+
+        <button onclick="sendMessage()">
+            {{ translations.send_message }}
+        </button>
+
+    </div>
+
+    <div class="controls">
+
+        <button class="mic" onclick="startListening()">
+            🎤 {{ translations.start_voice }}
+        </button>
+
+        <button class="stop" onclick="stopConversation()">
+            {{ translations.stop }}
+        </button>
+
+    </div>
+
+    <a href="/dashboard" class="back">
+        ← {{ translations.back_dashboard }}
+    </a>
+
+</div>
+
+
+<script>
+    const chatBox = document.getElementById("chatBox");
+    const userInput = document.getElementById("userInput");
+    const statusText = document.getElementById("status");
+
+    const currentLanguage = "{{ current_language }}";
+
+    const speechLanguages = {
+        en: "en-IN",
+        te: "te-IN",
+        hi: "hi-IN",
+        ta: "ta-IN"
+    };
+
+    const speechLanguage =
+        speechLanguages[currentLanguage] || "en-IN";
+
+    let conversationHistory = [];
+    let recognition = null;
+    let waitingForReply = false;
+    let isSpeaking = false;
+
+    let currentAudio = null;
+    let currentAudioUrl = null;
+    let speechRequestId = 0;
+    let finishSpeech = null;
+
+
+    // Display messages in the chat window.
+    function addMessage(text, sender) {
+
+        const message = document.createElement("div");
+
+        message.className = "message " + sender;
+        message.textContent = text;
+
+        chatBox.appendChild(message);
+
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+
+    // Send the user's question to the local Ollama AI.
+    async function sendMessage() {
+
+        const message = userInput.value.trim();
+
+        if (!message || waitingForReply || isSpeaking) {
+            return;
+        }
+
+        userInput.value = "";
+
+        addMessage(message, "user");
+
+        conversationHistory.push({
+            role: "user",
+            content: message
+        });
+
+        waitingForReply = true;
+
+        statusText.textContent = "{{ translations.loading }}";
+
+        try {
+
+            const response = await fetch("/api/voice-chat", {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+
+                    message: message,
+
+                    history: conversationHistory
+                        .slice(0, -1)
+                        .slice(-8)
+
+                })
+
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    data.error || "Something went wrong."
+                );
+            }
+
+            const answer = data.reply;
+
+            // Display the complete AI response.
+            addMessage(answer, "assistant");
+
+            conversationHistory.push({
+                role: "assistant",
+                content: answer
+            });
+
+            // Speak the answer using Edge TTS.
+            await speakAnswer(answer);
+
+        } catch (error) {
+
+            addMessage(
+                "Error: " + error.message,
+                "assistant"
+            );
+
+            statusText.textContent =
+                "Unable to get an AI response.";
+
+        } finally {
+
+            waitingForReply = false;
+
+        }
+
+    }
+
+
+    // Convert the complete AI response into audio.
+    async function speakAnswer(text) {
+
+        const requestId = ++speechRequestId;
+
+        isSpeaking = true;
+
+        statusText.textContent = "{{ translations.speak }}";
+
+        try {
+
+            const response = await fetch("/api/text-to-speech", {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    text: text
+                })
+
+            });
+
+            if (!response.ok) {
+
+                const errorData = await response.json();
+
+                throw new Error(
+                    errorData.error || "Speech generation failed."
+                );
+
+            }
+
+            const audioBlob = await response.blob();
+
+            // Stop if the user has already cancelled speech.
+            if (requestId !== speechRequestId) {
+                return;
+            }
+
+            currentAudioUrl = URL.createObjectURL(audioBlob);
+
+            currentAudio = new Audio(currentAudioUrl);
+
+            const playbackFinished = new Promise(
+                (resolve, reject) => {
+
+                    finishSpeech = resolve;
+
+                    currentAudio.onended = resolve;
+
+                    currentAudio.onerror = function() {
+                        reject(new Error("Audio playback failed."));
+                    };
+
+                }
+            );
+
+            await currentAudio.play();
+
+            await playbackFinished;
+
+        } catch (error) {
+
+            if (requestId === speechRequestId) {
+
+                console.error("Speech error:", error);
+
+                statusText.textContent =
+                    "Text is available, but speech could not play: "
+                    + error.message;
+
+            }
+
+        } finally {
+
+            if (requestId === speechRequestId) {
+
+                isSpeaking = false;
+
+                if (currentAudioUrl) {
+                    URL.revokeObjectURL(currentAudioUrl);
+                    currentAudioUrl = null;
+                }
+
+                currentAudio = null;
+                finishSpeech = null;
+
+                statusText.textContent =
+                    "{{ translations.voice_desc }}";
+
+            }
+
+        }
+
+    }
+
+
+    // Start microphone input.
+    function startListening() {
+
+        const SpeechRecognition =
+            window.SpeechRecognition ||
+            window.webkitSpeechRecognition;
+
+        if (!SpeechRecognition) {
+
+            statusText.textContent =
+                "Voice recognition is unavailable. Please type your question.";
+
+            return;
+        }
+
+        if (waitingForReply || isSpeaking) {
+
+            statusText.textContent =
+                "Please wait for the current answer.";
+
+            return;
+        }
+
+        if (!recognition) {
+
+            recognition = new SpeechRecognition();
+
+            recognition.lang = speechLanguage;
+            recognition.continuous = false;
+            recognition.interimResults = false;
+
+            recognition.onresult = function(event) {
+
+                const spokenText =
+                    event.results[0][0].transcript;
+
+                userInput.value = spokenText;
+
+                sendMessage();
+
+            };
+
+            recognition.onerror = function(event) {
+
+                statusText.textContent =
+                    "Microphone error: " + event.error;
+
+            };
+
+            recognition.onend = function() {
+
+                if (!waitingForReply && !isSpeaking) {
+
+                    statusText.textContent =
+                        "{{ translations.voice_desc }}";
+
+                }
+
+            };
+
+        }
+
+        statusText.textContent = "{{ translations.listening }}";
+
+        try {
+
+            recognition.start();
+
+        } catch (error) {
+
+            statusText.textContent =
+                "Microphone is already active. Please try again.";
+
+        }
+
+    }
+
+
+    // Stop microphone and audio playback.
+    function stopConversation() {
+
+        if (recognition) {
+
+            try {
+                recognition.stop();
+            } catch (error) {
+                console.log("Microphone already stopped.");
+            }
+
+        }
+
+        // Cancel any pending speech request.
+        speechRequestId++;
+
+        if (currentAudio) {
+
+            currentAudio.pause();
+            currentAudio.currentTime = 0;
+            currentAudio = null;
+
+        }
+
+        if (finishSpeech) {
+
+            finishSpeech();
+            finishSpeech = null;
+
+        }
+
+        if (currentAudioUrl) {
+
+            URL.revokeObjectURL(currentAudioUrl);
+            currentAudioUrl = null;
+
+        }
+
+        isSpeaking = false;
+
+        statusText.textContent = "{{ translations.stop }}";
+
+    }
+
+
+    // Send a message when Enter is pressed.
+    userInput.addEventListener("keydown", function(event) {
+
+        if (event.key === "Enter") {
+            sendMessage();
+        }
+
+    });
+
+</script>
+
+
+</body>
+</html>

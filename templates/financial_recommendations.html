@@ -1,0 +1,94 @@
+
+<!DOCTYPE html>
+<html lang="{{ current_language }}">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ translations.recommendations }}</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: auto;
+        }
+
+        .recommendation-card {
+            background: white;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 10px;
+            border-left: 5px solid #3498db;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        h1 {
+            color: #263238;
+        }
+
+        h3 {
+            color: #2874a6;
+        }
+
+        a {
+            color: #2874a6;
+            text-decoration: none;
+        }
+
+        .empty {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>💡 {{ translations.recommendations }}</h1>
+
+    <p>{{ translations.recommendation_desc }}</p>
+
+    <a href="{{ url_for('dashboard') }}">
+        ← {{ translations.back_dashboard }}
+    </a>
+
+    {% if recommendations %}
+
+        {% for recommendation in recommendations %}
+
+            <div class="recommendation-card">
+
+                <h3>💡 {{ translations.recommendation_title }}</h3>
+
+                <p>{{ recommendation }}</p>
+
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="empty">
+
+            <h3>{{ translations.no_recommendations }}</h3>
+
+            <p>{{ translations.add_transactions_message }}</p>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+</body>
+</html>

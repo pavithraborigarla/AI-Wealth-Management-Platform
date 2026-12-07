@@ -1,0 +1,132 @@
+
+<!DOCTYPE html>
+<html lang="{{ current_language }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ translations.income_expense }}</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6fa;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 550px;
+            margin: 30px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+        }
+
+        h2 {
+            color: #173b63;
+            text-align: center;
+        }
+
+        label {
+            display: block;
+            margin-top: 18px;
+            font-weight: bold;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 11px;
+            margin-top: 8px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 25px;
+            padding: 13px;
+            background: #173b63;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background: #24578b;
+        }
+
+        .back {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: #173b63;
+            text-decoration: none;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>{{ translations.income_expense }}</h2>
+
+    <form method="POST" action="/transactions">
+
+        <label>{{ translations.type }}</label>
+
+        <select name="transaction_type" required>
+            <option value="">{{ translations.type }}</option>
+            <option value="Income">{{ translations.income }}</option>
+            <option value="Expense">{{ translations.expenses }}</option>
+        </select>
+
+        <label>{{ translations.amount }} (₹)</label>
+
+        <input type="number" name="amount"
+               min="0.01" step="0.01" required>
+
+        <label>{{ translations.category }}</label>
+
+        <select name="category" required>
+            <option value="">{{ translations.category }}</option>
+            <option value="Salary">Salary</option>
+            <option value="Business">Business</option>
+            <option value="Food">Food</option>
+            <option value="Travel">Travel</option>
+            <option value="Shopping">Shopping</option>
+            <option value="Education">Education</option>
+            <option value="Healthcare">Healthcare</option>
+            <option value="Rent">Rent</option>
+            <option value="Other">Other</option>
+        </select>
+
+        <label>{{ translations.description }}</label>
+
+        <textarea name="description"
+                  placeholder="{{ translations.description }}"></textarea>
+
+        <label>{{ translations.date }}</label>
+
+        <input type="date" name="transaction_date" required>
+
+        <button type="submit">
+            {{ translations.save_transaction }}
+        </button>
+
+    </form>
+
+    <a class="back" href="/dashboard">
+        ← {{ translations.back_dashboard }}
+    </a>
+
+</div>
+
+</body>
+</html>

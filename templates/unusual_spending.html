@@ -1,0 +1,114 @@
+
+<!DOCTYPE html>
+<html lang="{{ current_language }}">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ translations.unusual_spending }}</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+        }
+
+        .expense-card {
+            background: white;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 10px;
+            border-left: 5px solid #e74c3c;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        h1 {
+            color: #263238;
+        }
+
+        h3 {
+            color: #c0392b;
+        }
+
+        .empty {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+        }
+
+        a {
+            color: #2874a6;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>📊 {{ translations.unusual_spending }}</h1>
+
+    <p>{{ translations.unusual_spending_desc }}</p>
+
+    <a href="{{ url_for('dashboard') }}">
+        ← {{ translations.back_dashboard }}
+    </a>
+
+    {% if unusual_expenses %}
+
+        {% for expense in unusual_expenses %}
+
+            <div class="expense-card">
+
+                <h3>
+                    ⚠️ {{ translations.unusual_expense }}
+                    {{ expense.category }}
+                </h3>
+
+                <p>
+                    {{ translations.current_spending }}:
+                    ₹{{ "%.2f"|format(expense.current_spending) }}
+                </p>
+
+                <p>
+                    {{ translations.previous_average }}:
+                    ₹{{ "%.2f"|format(expense.average_spending) }}
+                </p>
+
+                <p>
+                    {{ translations.increase }}:
+                    {{ expense.increase_percentage }}%
+                </p>
+
+                <strong>
+                    {{ translations.review_spending }}
+                </strong>
+
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="empty">
+
+            <h3>✅ {{ translations.no_unusual_spending }}</h3>
+
+            <p>{{ translations.no_unusual_spending_desc }}</p>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,117 @@
+
+<!DOCTYPE html>
+<html lang="{{ current_language }}">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ translations.financial_health }}</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 750px;
+            margin: auto;
+        }
+
+        .score-card, .details {
+            background: white;
+            padding: 25px;
+            margin: 20px 0;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .score {
+            font-size: 55px;
+            font-weight: bold;
+            color: #198754;
+            text-align: center;
+        }
+
+        h1, h2 {
+            color: #263238;
+        }
+
+        .details p {
+            padding: 8px;
+            border-bottom: 1px solid #eee;
+        }
+
+        a {
+            color: #2874a6;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>💰 {{ translations.financial_health }}</h1>
+
+    <a href="{{ url_for('dashboard') }}">
+        ← {{ translations.back_dashboard }}
+    </a>
+
+    <div class="score-card">
+
+        <h2>{{ translations.health_score }}</h2>
+
+        <div class="score">
+            {{ health.health_score }}/100
+        </div>
+
+        <p style="text-align:center;">
+            {{ translations.score_explanation }}
+        </p>
+
+    </div>
+
+    <div class="details">
+
+        <h2>{{ translations.score_breakdown }}</h2>
+
+        <p>
+            {{ translations.total_income }}:
+            ₹{{ "%.2f"|format(health.total_income) }}
+        </p>
+
+        <p>
+            {{ translations.total_expenses }}:
+            ₹{{ "%.2f"|format(health.total_expenses) }}
+        </p>
+
+        <p>
+            {{ translations.savings_rate }}:
+            {{ health.savings_rate }}%
+        </p>
+
+        <p>
+            {{ translations.savings_score }}:
+            {{ health.savings_score }}/40
+        </p>
+
+        <p>
+            {{ translations.expense_management }}:
+            {{ "%.2f"|format(health.expense_score) }}/30
+        </p>
+
+        <p>
+            {{ translations.budget_management }}:
+            {{ health.budget_score }}/30
+        </p>
+
+    </div>
+
+</div>
+
+</body>
+</html>

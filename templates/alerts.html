@@ -1,0 +1,109 @@
+
+<!DOCTYPE html>
+<html lang="{{ current_language }}">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ translations.financial_alerts }}</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #263238;
+        }
+
+        .alert-card {
+            background: white;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 10px;
+            border-left: 5px solid #f39c12;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .alert-card h3 {
+            margin-top: 0;
+            color: #d68910;
+        }
+
+        .alert-card p {
+            color: #444;
+        }
+
+        .empty {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            color: #666;
+        }
+
+        a {
+            display: inline-block;
+            color: #2874a6;
+            text-decoration: none;
+            margin: 8px 12px 8px 0;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>🔔 {{ translations.financial_alerts }}</h1>
+
+    <p>{{ translations.alert_message }}</p>
+
+    <a href="{{ url_for('dashboard') }}">
+        ← {{ translations.back_dashboard }}
+    </a>
+
+    {% if alerts %}
+
+        {% for alert in alerts %}
+
+            <div class="alert-card">
+
+                <h3>{{ alert['alert_type'] }}</h3>
+
+                <p>{{ alert['message'] }}</p>
+
+                <small>{{ alert['created_at'] }}</small>
+
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="empty">
+
+            <h3>{{ translations.no_alerts }}</h3>
+
+            <p>{{ translations.no_alerts_desc }}</p>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+</body>
+</html>

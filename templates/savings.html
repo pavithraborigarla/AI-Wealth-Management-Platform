@@ -1,0 +1,178 @@
+
+<!DOCTYPE html>
+<html lang="{{ current_language }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ translations.savings_goals }}</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            text-align: center;
+            color: #243b55;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            margin-top: 6px;
+            box-sizing: border-box;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 20px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        a {
+            display: block;
+            text-align: center;
+            margin-top: 18px;
+            color: #173b63;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .goal-card {
+            background: #f4f7fb;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>{{ translations.create_goal }}</h2>
+
+    <form method="POST" action="/savings">
+
+        <label>{{ translations.goal_name }}</label>
+        <input type="text" name="goal_name"
+               placeholder="{{ translations.goal_name }}" required>
+
+        <label>{{ translations.target_amount }} (₹)</label>
+        <input type="number" name="target_amount"
+               min="1" step="0.01" required>
+
+        <label>{{ translations.saved_amount }} (₹)</label>
+        <input type="number" name="saved_amount"
+               min="0" step="0.01" value="0" required>
+
+        <label>{{ translations.date }}</label>
+        <input type="date" name="target_date">
+
+        <button type="submit">{{ translations.submit }}</button>
+
+    </form>
+
+    <a href="/dashboard">
+        ← {{ translations.back_dashboard }}
+    </a>
+
+    <hr style="margin: 30px 0;">
+
+    <h2>{{ translations.savings_goals }}</h2>
+
+    {% if savings_goals %}
+
+        {% for goal in savings_goals %}
+
+        <form method="POST" action="/add-savings/{{ goal['id'] }}">
+
+            <label>{{ translations.add_savings }} (₹)</label>
+
+            <input
+                type="number"
+                name="amount"
+                min="0.01"
+                step="0.01"
+                placeholder="{{ translations.amount }}"
+                required
+            >
+
+            <button type="submit">
+                {{ translations.add_savings }}
+            </button>
+
+        </form>
+
+        <div class="goal-card">
+
+            <h3>{{ goal["goal_name"] }}</h3>
+
+            <p>{{ translations.target_amount }}:
+                ₹{{ "%.2f"|format(goal["target_amount"]) }}
+            </p>
+
+            <p>{{ translations.saved_amount }}:
+                ₹{{ "%.2f"|format(goal["saved_amount"]) }}
+            </p>
+
+            <p>{{ translations.remaining_amount }}:
+                ₹{{ "%.2f"|format(goal["target_amount"] - goal["saved_amount"]) }}
+            </p>
+
+            <p>{{ translations.date }}:
+                {{ goal["target_date"] or "Not specified" }}
+            </p>
+
+            {% set progress = (goal["saved_amount"] / goal["target_amount"] * 100) %}
+
+            <div style="background: #ddd; height: 15px;
+                        border-radius: 10px;">
+
+                <div style="background: #16a34a;
+                            width: {{ progress }}%;
+                            height: 15px;
+                            border-radius: 10px;">
+                </div>
+
+            </div>
+
+            <p>{{ "%.1f"|format(progress) }}% {{ translations.progress }}</p>
+
+        </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <p>No savings goals created yet.</p>
+
+    {% endif %}
+
+</div>
+
+</body>
+</html>

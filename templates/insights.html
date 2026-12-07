@@ -1,0 +1,72 @@
+
+<!DOCTYPE html>
+<html lang="{{ current_language }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ translations.ai_insights }}</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+        }
+
+        h2 {
+            text-align: center;
+            color: #243b55;
+        }
+
+        .insight {
+            background: #eef4ff;
+            padding: 18px;
+            margin: 15px 0;
+            border-radius: 8px;
+            border-left: 5px solid #3867d6;
+        }
+
+        a {
+            display: block;
+            text-align: center;
+            margin-top: 25px;
+            color: #173b63;
+            text-decoration: none;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>{{ translations.ai_insights }}</h2>
+
+    <p>{{ translations.insights_desc }}</p>
+
+    {% for insight in insights %}
+        <div class="insight">
+            {{ insight }}
+        </div>
+    {% else %}
+        <p>{{ translations.no_transactions }}</p>
+    {% endfor %}
+
+    <a href="/dashboard">
+        ← {{ translations.back_dashboard }}
+    </a>
+
+</div>
+
+</body>
+</html>

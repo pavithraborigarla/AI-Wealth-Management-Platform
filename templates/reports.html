@@ -1,0 +1,204 @@
+
+<!DOCTYPE html>
+<html lang="{{ current_language }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ translations.reports }}</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.06);
+        }
+
+        h2 {
+            color: #243b55;
+            text-align: center;
+        }
+
+        .summary {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .card {
+            flex: 1;
+            min-width: 180px;
+            padding: 20px;
+            background: #eef4ff;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .amount {
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .chart-section {
+            margin-top: 35px;
+            padding: 20px;
+            background: #f8fafc;
+            border-radius: 10px;
+        }
+
+        .download-btn {
+            display: block;
+            width: fit-content;
+            margin: 30px auto 15px;
+            padding: 13px 25px;
+            background: #176b45;
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .download-btn:hover {
+            background: #105436;
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: #173b63;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 12px;
+            }
+
+            .container {
+                padding: 15px;
+            }
+
+            .card {
+                min-width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>{{ translations.reports }}</h2>
+
+    <div class="summary">
+
+        <div class="card">
+            <h3>{{ translations.total_income }}</h3>
+            <p class="amount">
+                ₹{{ "%.2f"|format(total_income) }}
+            </p>
+        </div>
+
+        <div class="card">
+            <h3>{{ translations.total_expenses }}</h3>
+            <p class="amount">
+                ₹{{ "%.2f"|format(total_expenses) }}
+            </p>
+        </div>
+
+        <div class="card">
+            <h3>{{ translations.net_savings }}</h3>
+            <p class="amount">
+                ₹{{ "%.2f"|format(total_savings) }}
+            </p>
+        </div>
+
+    </div>
+
+    <div class="chart-section">
+        <h3>{{ translations.income }} vs {{ translations.expenses }}</h3>
+        <canvas id="incomeExpenseChart"></canvas>
+    </div>
+
+    <div class="chart-section">
+        <h3>{{ translations.expenses }} - {{ translations.category }}</h3>
+        <canvas id="expenseChart"></canvas>
+    </div>
+
+    <a href="/download-financial-report" class="download-btn">
+        Download Financial Report (PDF)
+    </a>
+
+    <a href="/dashboard" class="back-link">
+        ← {{ translations.back_dashboard }}
+    </a>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+
+    new Chart(document.getElementById("incomeExpenseChart"), {
+        type: "bar",
+
+        data: {
+            labels: [
+                {{ translations.income|tojson }},
+                {{ translations.expenses|tojson }}
+            ],
+
+            datasets: [{
+                label: "Amount (INR)",
+                data: [
+                    {{ total_income|tojson }},
+                    {{ total_expenses|tojson }}
+                ]
+            }]
+        },
+
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+
+    new Chart(document.getElementById("expenseChart"), {
+        type: "doughnut",
+
+        data: {
+            labels: {{ category_labels|tojson }},
+
+            datasets: [{
+                label: "Expenses",
+                data: {{ category_amounts|tojson }}
+            }]
+        },
+
+        options: {
+            responsive: true
+        }
+    });
+
+</script>
+
+</body>
+</html>

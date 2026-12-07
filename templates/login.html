@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="{{ current_language }}">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ translations.login }} - AI Wealth Management</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .login-box {
+            background: white;
+            width: 400px;
+            max-width: 100%;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        h2, h3 {
+            text-align: center;
+        }
+
+        h2 {
+            color: #1769aa;
+            margin-bottom: 10px;
+        }
+
+        h3 {
+            color: #555;
+            margin-bottom: 25px;
+        }
+
+        .language-section {
+            text-align: right;
+            margin-bottom: 15px;
+        }
+
+        select {
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            margin-bottom: 6px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 11px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 25px;
+            padding: 12px;
+            background: #1769aa;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0d4f82;
+        }
+
+        .register-link {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        a {
+            color: #1769aa;
+            text-decoration: none;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="login-box">
+
+        <div class="language-section">
+            <select onchange="window.location.href='/set-language/' + this.value">
+
+                {% for code, name in supported_languages.items() %}
+                    <option value="{{ code }}"
+                        {% if current_language == code %}selected{% endif %}>
+                        {{ name }}
+                    </option>
+                {% endfor %}
+
+            </select>
+        </div>
+
+        <h2>{{ translations.welcome_back }}</h2>
+
+        <h3>{{ translations.login_account }}</h3>
+
+        <form method="POST" action="/login">
+
+            <label for="email">{{ translations.email }}</label>
+
+            <input type="email"
+                   id="email"
+                   name="email"
+                   placeholder="{{ translations.enter_email }}"
+                   required>
+
+            <label for="password">{{ translations.password }}</label>
+
+            <input type="password"
+                   id="password"
+                   name="password"
+                   placeholder="{{ translations.enter_password }}"
+                   required>
+
+            <button type="submit">
+                {{ translations.login }}
+            </button>
+
+        </form>
+
+        <p class="register-link">
+            {{ translations.no_account }}
+            <a href="/register">{{ translations.register_here }}</a>
+        </p>
+
+    </div>
+
+</body>
+</html>
